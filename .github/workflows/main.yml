@@ -11,7 +11,12 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
-      - run: gradle testDebugUnitTest assembleDebug --no-daemon
+      - name: Build
+        run: gradle testDebugUnitTest assembleDebug --no-daemon --console=plain > build.log 2>&1
+      - name: Show errors
+        if: failure()
+        run: |
+          grep -E "^e: |What went wrong|FAILED|error:|Could not|Caused by" -A2 build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
       - uses: actions/upload-artifact@v4
         with:
           name: A16Look-debug
